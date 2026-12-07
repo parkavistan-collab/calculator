@@ -6,8 +6,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.routes.calculator import router
-from app.services.operations import CalculatorError
+from app.operations import CalculatorError
+from app.routes import addition, calculator, division, multiplication, subtraction
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
@@ -19,7 +19,8 @@ app = FastAPI(
 
 origins = os.getenv("CORS_ORIGINS", "http://localhost:5173,http://localhost:3000").split(",")
 app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["*"], allow_headers=["*"])
-app.include_router(router)
+for module in (calculator, addition, subtraction, multiplication, division):
+    app.include_router(module.router)
 
 
 @app.exception_handler(CalculatorError)

@@ -4,7 +4,7 @@ from fastapi.testclient import TestClient
 from app.main import app
 from app.services import history
 from app.services.expression_parser import evaluate
-from app.services.operations import CalculatorError, calculate
+from app.operations import CalculatorError, calculate
 
 client = TestClient(app)
 
@@ -12,20 +12,6 @@ client = TestClient(app)
 @pytest.fixture(autouse=True)
 def _clean():
     history.clear()
-
-
-@pytest.mark.parametrize("op,a,b,expected", [
-    ("add", 10, 5, 15), ("subtract", 10, 15, -5), ("multiply", 4, 2.5, 10),
-    ("divide", 5, 2, 2.5), ("add", 0.1, 0.2, 0.3), ("multiply", -3, -3, 9),
-    ("add", 1e12, 1, 1000000000001),
-])
-def test_operations(op, a, b, expected):
-    assert calculate(op, a, b) == expected
-
-
-def test_divide_by_zero():
-    with pytest.raises(CalculatorError):
-        calculate("divide", 1, 0)
 
 
 @pytest.mark.parametrize("expr,expected", [

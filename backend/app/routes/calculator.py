@@ -1,38 +1,17 @@
-import logging
-
 from fastapi import APIRouter
 
-from app.schemas import (BatchRequest, CalculateRequest, CalculationResponse,
-                         ExpressionRequest, Operands)
+from app.operations import CalculatorError
+from app.schemas import BatchRequest, CalculateRequest, CalculationResponse, ExpressionRequest
 from app.services import history
+from app.services.calculation import run
 from app.services.expression_parser import evaluate
-from app.services.operations import SYMBOLS, CalculatorError, calculate
 
-logger = logging.getLogger("calculator")
 router = APIRouter(prefix="/api/v1", tags=["calculator"])
-
-
-def _run(operation: str, a: float, b: float) -> CalculationResponse:
-    result = calculate(operation, a, b)
-    expression = f"{a:g} {SYMBOLS[operation]} {b:g}"
-    history.record(operation, expression, result)
-    logger.info("%s = %s", expression, result)
-    return CalculationResponse(operation=operation, expression=expression, result=result)
 
 
 @router.post("/calculate", response_model=CalculationResponse, summary="Single smart endpoint")
 def calculate_endpoint(req: CalculateRequest):
-    return _run(req.operation, req.a, req.b)
-
-
-def _register(op: str) -> None:
-    @router.post(f"/{op}", response_model=CalculationResponse, summary=f"{op.capitalize()} two numbers")
-    def endpoint(req: Operands):
-        return _run(op, req.a, req.b)
-
-
-for _op in ("add", "subtract", "multiply", "divide"):
-    _register(_op)
+    return run(req.operation, req.a, req.b)
 
 
 @router.post("/expression", response_model=CalculationResponse, summary="Evaluate an expression safely")
@@ -47,7 +26,7 @@ def batch_endpoint(req: BatchRequest):
     results = []
     for item in req.items:
         try:
-            r = _run(item.operation, item.a, item.b)
+            r = run(item.operation, item.a, item.b)
             results.append({"status": "success", **r.model_dump(exclude={"status"})})
         except CalculatorError as exc:
             results.append({"status": "error", "operation": item.operation, "message": str(exc)})

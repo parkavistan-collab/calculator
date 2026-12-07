@@ -19,14 +19,26 @@ A full-stack calculator. A **FastAPI** backend does the maths (Decimal precision
 calculator-app/
 ├── backend/
 │   ├── app/
-│   │   ├── main.py                  # app, CORS, error handlers
+│   │   ├── main.py                  # wiring only: app, CORS, error handlers
 │   │   ├── schemas.py               # Pydantic models
-│   │   ├── routes/calculator.py     # HTTP layer
-│   │   └── services/                # business logic
-│   │       ├── operations.py
+│   │   ├── operations/              # one file per operation
+│   │   │   ├── addition.py
+│   │   │   ├── subtraction.py
+│   │   │   ├── multiplication.py
+│   │   │   ├── division.py
+│   │   │   ├── base.py              # CalculatorError, to_number
+│   │   │   └── __init__.py          # registry + calculate()
+│   │   ├── routes/                  # one router per operation
+│   │   │   ├── addition.py
+│   │   │   ├── subtraction.py
+│   │   │   ├── multiplication.py
+│   │   │   ├── division.py
+│   │   │   └── calculator.py        # /calculate, /expression, /batch, /history
+│   │   └── services/
+│   │       ├── calculation.py       # runs an operation and records history
 │   │       ├── expression_parser.py
 │   │       └── history.py
-│   ├── tests/test_calculator.py
+│   ├── tests/                       # test_addition.py, test_division.py, ...
 │   ├── Dockerfile
 │   └── requirements*.txt
 ├── frontend/

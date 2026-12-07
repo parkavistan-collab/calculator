@@ -2,10 +2,16 @@
 import ast
 from decimal import Decimal
 
-from .operations import CalculatorError, add, divide, multiply, subtract, to_number
+from app.operations import addition, division, multiplication, subtraction
+from app.operations.base import CalculatorError, to_number
 
 MAX_LENGTH = 200
-_BINARY = {ast.Add: add, ast.Sub: subtract, ast.Mult: multiply, ast.Div: divide}
+_BINARY = {
+    ast.Add: addition.execute,
+    ast.Sub: subtraction.execute,
+    ast.Mult: multiplication.execute,
+    ast.Div: division.execute,
+}
 
 
 def _eval(node: ast.AST) -> Decimal:
